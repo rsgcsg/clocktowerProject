@@ -1,0 +1,32 @@
+{
+  "name": "clocktower-storyteller-os",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,activity,bot \"npm run dev -w @clocktower/api\" \"npm run dev -w @clocktower/activity\" \"npm run dev -w @clocktower/bot\"",
+    "build": "tsc -b && npm run build -w @clocktower/activity",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "lint": "tsc -b --pretty false",
+    "clean": "rm -rf apps/*/dist packages/*/dist",
+    "db:generate": "npm run db:generate -w @clocktower/db",
+    "db:migrate": "npm run db:migrate -w @clocktower/db",
+    "register:commands": "npm run register:commands -w @clocktower/bot"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "undici": "6.27.0",
+    "vitest": "^4.1.9"
+  },
+  "overrides": {
+    "undici": "6.27.0"
+  }
+}

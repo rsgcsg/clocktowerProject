@@ -1,0 +1,16 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/shared" },
+    { "path": "./packages/content" },
+    { "path": "./packages/rules-engine" },
+    { "path": "./packages/storyteller-actions" },
+    { "path": "./packages/ai-agent" },
+    { "path": "./packages/db" },
+    { "path": "./packages/orchestrator" },
+    { "path": "./apps/api" },
+    { "path": "./apps/bot" },
+    { "path": "./apps/activity" }
+  ]
+}
+

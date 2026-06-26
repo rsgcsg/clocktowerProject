@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id             String   @id
+  roomCode       String   @unique
+  ownerId        String
+  storytellerIds String[]
+  scriptId       String?
+  phase          String
+  dayNumber      Int      @default(0)
+  nightNumber    Int      @default(0)
+  winner         String?
+  agentMode      String   @default("manual")
+  snapshot       Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  events DomainEvent[]
+  audits AuditLog[]
+}
+
+model DomainEvent {
+  id        String   @id
+  gameId    String
+  type      String
+  actorType String
+  actorId   String
+  payload   Json
+  createdAt DateTime
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id
+  gameId     String?
+  requestId  String
+  actionType String
+  actorType  String
+  actorId    String
+  accepted   Boolean
+  eventIds   String[]
+  reason     String?
+  createdAt  DateTime
+
+  game Game? @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  @@index([gameId, createdAt])
+  @@index([requestId])
+}
+

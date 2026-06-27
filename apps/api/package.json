@@ -13,7 +13,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@clocktower/ai-agent": "0.1.0",
+    "@clocktower/content": "0.1.0",
+    "@clocktower/db": "0.1.0",
     "@clocktower/orchestrator": "0.1.0",
+    "@clocktower/rules-engine": "0.1.0",
     "@clocktower/shared": "0.1.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -27,4 +31,3 @@
     "tsx": "^4.19.2"
   }
 }
-

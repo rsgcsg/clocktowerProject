@@ -1,5 +1,7 @@
-import "dotenv/config";
+import { loadRootEnv } from "@clocktower/shared";
 import { z } from "zod";
+
+loadRootEnv(import.meta.url);
 
 const EnvSchema = z.object({
   DISCORD_BOT_TOKEN: z.string().optional(),
@@ -9,4 +11,3 @@ const EnvSchema = z.object({
 });
 
 export const env = EnvSchema.parse(process.env);
-

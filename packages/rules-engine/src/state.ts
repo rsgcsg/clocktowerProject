@@ -5,6 +5,7 @@ export interface CreateGameStateInput {
   id: string;
   roomCode: string;
   ownerId: string;
+  targetPlayerCount?: number;
 }
 
 export function createInitialGameState(input: CreateGameStateInput): GameState {
@@ -13,20 +14,30 @@ export function createInitialGameState(input: CreateGameStateInput): GameState {
     roomCode: input.roomCode,
     ownerId: input.ownerId,
     storytellerIds: [input.ownerId],
+    targetPlayerCount: input.targetPlayerCount,
     phase: "setup",
     dayNumber: 0,
     nightNumber: 0,
     players: [],
     nominations: [],
+    nightActionRequests: [],
     privateInfo: [],
+    announcements: [],
+    statusEffects: [],
     eventIds: [],
     agentMode: "manual"
   };
 }
 
 export function addPlayer(state: GameState, player: Omit<PlayerState, "seat" | "alive" | "deadVoteAvailable">): GameState {
+  if (state.phase !== "setup") {
+    throw new RuleViolation("Players can only join during setup");
+  }
   if (state.players.some((existing) => existing.discordUserId === player.discordUserId)) {
     return state;
+  }
+  if (state.targetPlayerCount && state.players.length >= state.targetPlayerCount) {
+    throw new RuleViolation(`Room is full at ${state.targetPlayerCount} players`);
   }
 
   return {
@@ -88,6 +99,9 @@ export function validateRoleAssignments(
 
   if (assignments.length !== state.players.length) {
     throw new RuleViolation("Each player must receive exactly one role assignment");
+  }
+  if (state.targetPlayerCount && state.players.length !== state.targetPlayerCount) {
+    throw new RuleViolation(`Room needs exactly ${state.targetPlayerCount} players before assigning roles`);
   }
 
   if (script && (state.players.length < script.minPlayers || state.players.length > script.maxPlayers)) {

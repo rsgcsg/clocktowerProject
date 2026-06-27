@@ -131,8 +131,8 @@ export const troubleBrewingAbilityPlugins: RoleAbilityPlugin[] = [
     key: "tb_saint",
     timings: ["execution"],
     implementation: "automated",
-    status: "placeholder",
-    summary: "Execution-triggered loss hook; exact victory override will be implemented with execution tests.",
+    status: "implemented",
+    summary: "Execution-triggered victory override handled by the rules engine during victory checks.",
     allowedActionTypes: ["checkVictory"],
     requiresStorytellerJudgment: false
   }),
@@ -179,4 +179,3 @@ export const troubleBrewingAbilityPlugins: RoleAbilityPlugin[] = [
     requiresStorytellerJudgment: false
   })
 ];
-

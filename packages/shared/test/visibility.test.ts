@@ -37,10 +37,33 @@ describe("player view visibility", () => {
         }
       ],
       nominations: [],
+      nightActionRequests: [
+        {
+          id: "night_a",
+          night: 1,
+          playerId: "player_a",
+          roleId: "test_keeper",
+          targetPlayerIds: [],
+          status: "requested",
+          createdAt: "2026-01-01T00:00:00.000Z"
+        },
+        {
+          id: "night_b",
+          night: 1,
+          playerId: "player_b",
+          roleId: "test_demon",
+          targetPlayerIds: ["player_a"],
+          status: "submitted",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          submittedAt: "2026-01-01T00:01:00.000Z"
+        }
+      ],
       privateInfo: [
         { id: "info_a", recipientPlayerId: "player_a", message: "Your clue", createdAt: "2026-01-01T00:00:00.000Z" },
         { id: "info_b", recipientPlayerId: "player_b", message: "Their clue", createdAt: "2026-01-01T00:00:00.000Z" }
       ],
+      announcements: [],
+      statusEffects: [],
       eventIds: []
     };
 
@@ -48,6 +71,9 @@ describe("player view visibility", () => {
 
     expect(view.self?.roleId).toBe("test_keeper");
     expect(view.players.find((player) => player.id === "player_b")).not.toHaveProperty("roleId");
+    expect(view.nightActionRequests).toHaveLength(1);
+    expect(view.nightActionRequests[0]?.id).toBe("night_a");
+    expect(JSON.stringify(view)).not.toContain("night_b");
     expect(view.privateInfo).toEqual([{ id: "info_a", message: "Your clue", createdAt: "2026-01-01T00:00:00.000Z" }]);
   });
 });

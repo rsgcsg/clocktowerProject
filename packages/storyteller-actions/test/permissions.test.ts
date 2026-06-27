@@ -79,6 +79,38 @@ describe("storyteller action permissions", () => {
     });
   });
 
+  it("allows only the room owner to add a storyteller", () => {
+    const state = createInitialGameState({ id: "game_1", roomCode: "ROOM", ownerId: "storyteller" });
+    const accepted = dispatchStorytellerAction(
+      {
+        type: "addStoryteller",
+        actor: { type: "human", id: "storyteller" },
+        gameId: state.id,
+        input: { discordUserId: "assistant_storyteller" },
+        requestId: "request_add_st",
+        createdAt: "2026-01-01T00:00:00.000Z"
+      },
+      { state }
+    );
+
+    expect(accepted.accepted).toBe(true);
+    expect(accepted.state?.storytellerIds).toContain("assistant_storyteller");
+
+    const rejected = dispatchStorytellerAction(
+      {
+        type: "addStoryteller",
+        actor: { type: "human", id: "assistant_storyteller" },
+        gameId: state.id,
+        input: { discordUserId: "other_storyteller" },
+        requestId: "request_add_st_rejected",
+        createdAt: "2026-01-01T00:00:00.000Z"
+      },
+      { state: accepted.state }
+    );
+
+    expect(rejected.accepted).toBe(false);
+  });
+
   it("assigns roles only through rule-checked context", () => {
     const state = {
       ...createInitialGameState({ id: "game_1", roomCode: "ROOM", ownerId: "storyteller" }),

@@ -28,6 +28,7 @@ export interface StorytellerAbilityPrompt {
   roleId: string;
   abilityKey: string;
   timing: AbilityTiming;
+  order: number;
   implementation: AbilityImplementationMode;
   status: AbilityPluginStatus;
   summary: string;
@@ -43,4 +44,3 @@ export interface RoleAbilityPlugin {
   buildPrompt(context: AbilityExecutionContext): StorytellerAbilityPrompt;
   apply?: (context: AbilityExecutionContext, input: unknown) => AbilityExecutionResult;
 }
-

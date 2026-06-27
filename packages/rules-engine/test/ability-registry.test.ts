@@ -4,6 +4,7 @@ import {
   createAbilityRegistry,
   createInitialGameState,
   findMissingAbilityPlugins,
+  buildAutomaticAbilitySuggestion,
   getScheduledAbilitiesForState,
   troubleBrewingAbilityPlugins
 } from "../src/index.js";
@@ -62,5 +63,20 @@ describe("ability registry", () => {
 
     expect(scheduled.map((item) => item.roleId)).toEqual(["tb_washerwoman", "tb_chef", "tb_poisoner"]);
   });
-});
 
+  it("does not schedule dead players for regular night abilities", () => {
+    const state = {
+      ...withRoles(),
+      players: withRoles().players.map((player) => (player.id === "poisoner" ? { ...player, alive: false } : player))
+    };
+    const scheduled = getScheduledAbilitiesForState(state, troubleBrewingRoles, "firstNight");
+
+    expect(scheduled.map((item) => item.roleId)).toEqual(["tb_washerwoman", "tb_chef"]);
+  });
+
+  it("builds low-risk automatic suggestions for count information roles", () => {
+    const suggestion = buildAutomaticAbilitySuggestion(withRoles(), "chef", "tb_chef");
+
+    expect(suggestion).toContain("相邻邪恶对数");
+  });
+});

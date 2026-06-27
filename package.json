@@ -12,13 +12,17 @@
     "build": "tsc -b && npm run build -w @clocktower/activity",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "tsc -b --pretty false",
     "clean": "rm -rf apps/*/dist packages/*/dist",
     "db:generate": "npm run db:generate -w @clocktower/db",
     "db:migrate": "npm run db:migrate -w @clocktower/db",
+    "activity:log-proxy": "node scripts/activity-request-logger.mjs",
+    "smoke:railway": "node scripts/railway-smoke.mjs",
     "register:commands": "npm run register:commands -w @clocktower/bot"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@types/node": "^22.10.2",
     "concurrently": "^9.1.2",
     "prettier": "^3.4.2",

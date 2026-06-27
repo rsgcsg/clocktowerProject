@@ -48,4 +48,29 @@ describe("basic victory", () => {
 
     expect(checkBasicVictory(next)).toBe("good");
   });
+
+  it("gives evil victory when a Saint-like role was executed", () => {
+    const state = withPlayers(createInitialGameState({ id: "game_1", roomCode: "ROOM", ownerId: "storyteller" }));
+    const saintState: GameState = {
+      ...state,
+      players: state.players.map((player) =>
+        player.id === "good_1" ? { ...player, roleId: "tb_saint", alive: false } : player
+      ),
+      nominations: [
+        {
+          id: "nomination_1",
+          day: 1,
+          nominatorPlayerId: "evil_1",
+          nomineePlayerId: "good_1",
+          votes: { evil_1: true },
+          closed: true,
+          voteCount: 1,
+          requiredVotes: 1,
+          executedPlayerId: "good_1"
+        }
+      ]
+    };
+
+    expect(checkBasicVictory(saintState)).toBe("evil");
+  });
 });

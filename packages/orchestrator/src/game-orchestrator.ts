@@ -15,6 +15,8 @@ export class GameOrchestrator {
 
     if (result.accepted && result.state) {
       await this.store.saveGame(result.state, result.events, result.audit);
+    } else {
+      await this.store.saveAudit(result.audit);
     }
 
     return result;
@@ -22,6 +24,10 @@ export class GameOrchestrator {
 
   async getGame(gameId: string): Promise<GameState | undefined> {
     return this.store.getGame(gameId);
+  }
+
+  async getGameByRoomCode(roomCode: string): Promise<GameState | undefined> {
+    return this.store.getGameByRoomCode(roomCode);
   }
 }
 

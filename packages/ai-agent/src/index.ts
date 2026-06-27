@@ -1,4 +1,4 @@
-import type { AgentMode, GameState, StorytellerActionEnvelope } from "@clocktower/shared";
+import type { AgentMode, AiGameView, StorytellerActionEnvelope } from "@clocktower/shared";
 
 export interface AiActionProposal {
   id: string;
@@ -11,33 +11,32 @@ export interface AiActionProposal {
 
 export interface AiStorytellerAgent {
   mode: AgentMode;
-  proposeNextAction(state: GameState): AiActionProposal | undefined;
+  proposeNextAction(view: AiGameView): AiActionProposal | undefined;
 }
 
 export function createAiStorytellerAgent(mode: AgentMode = "manual"): AiStorytellerAgent {
   return {
     mode,
-    proposeNextAction(state) {
+    proposeNextAction(view) {
       if (mode !== "assisted") {
         return undefined;
       }
 
       return {
         id: crypto.randomUUID(),
-        gameId: state.id,
+        gameId: view.gameId,
         proposedAction: {
           type: "checkVictory",
           actor: { type: "ai", id: "ai_storyteller" },
-          gameId: state.id,
+          gameId: view.gameId,
           input: {},
           requestId: crypto.randomUUID(),
           createdAt: new Date().toISOString()
         },
-        rationale: "MVP skeleton proposal: check whether the current state has a basic victory condition.",
+        rationale: "Read-only proposal: check whether the current state has a basic victory condition.",
         confidence: 0.2,
         requiresHumanApproval: true
       };
     }
   };
 }
-

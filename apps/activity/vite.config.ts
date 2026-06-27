@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  envDir: "../..",
   plugins: [react()],
   resolve: {
     alias: {
@@ -10,7 +11,7 @@ export default defineConfig({
     }
   },
   server: {
-    port: 5173
+    port: 5173,
+    allowedHosts: ["localhost", "127.0.0.1", ".trycloudflare.com"]
   }
 });
-

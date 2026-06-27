@@ -7,6 +7,11 @@
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
   "include": ["src"],
-  "references": [{ "path": "../../packages/shared" }, { "path": "../../packages/orchestrator" }]
+  "references": [
+    { "path": "../../packages/shared" },
+    { "path": "../../packages/content" },
+    { "path": "../../packages/rules-engine" },
+    { "path": "../../packages/db" },
+    { "path": "../../packages/orchestrator" }
+  ]
 }
-

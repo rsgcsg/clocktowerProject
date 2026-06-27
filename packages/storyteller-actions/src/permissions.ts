@@ -9,6 +9,7 @@ export interface PermissionContext {
 const PLAYER_ACTIONS = new Set<StorytellerActionType>(["addPlayer", "submitNightAction", "castVote", "startNomination"]);
 
 const STORYTELLER_ACTIONS = new Set<StorytellerActionType>([
+  "addStoryteller",
   "chooseScript",
   "assignRoles",
   "startGame",
@@ -55,4 +56,3 @@ export function canActorSubmitAction(actionType: StorytellerActionType, context:
 
   return PLAYER_ACTIONS.has(actionType);
 }
-

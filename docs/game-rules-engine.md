@@ -86,6 +86,8 @@ MVP 基础判断：
 
 MVP 可以先把复杂角色标为 `manual` 或 `placeholder`，由系统调度、人类说书人确认结果。只有经过测试的能力才能标为 `automated` 并自动修改状态。
 
+当前可玩 MVP 已支持完整游戏循环，但暗流涌动角色能力仍以 `manual` / `hybrid` 为主：系统负责阶段、夜晚行动请求、玩家提交目标、私密信息、提名、投票、处决、生死和胜负；具体角色信息结果由说书人通过 `sendPrivateInfo`、`killPlayer`、`applyStatusEffect` 等受控 action 表达。
+
 ## 添加新角色
 
 1. 在 `packages/content` 添加角色定义，不复制官方能力原文。

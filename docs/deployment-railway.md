@@ -48,13 +48,13 @@ Vite 前端只能使用：
 
 ```bash
 npm run build
-npm run start -w apps/api
+npm run start -w @clocktower/api
 ```
 
 如果拆分 Bot worker：
 
 ```bash
-npm run start -w apps/bot
+npm run start -w @clocktower/bot
 ```
 
 ## 数据库迁移
@@ -65,7 +65,7 @@ npm run start -w apps/bot
 npm run db:migrate
 ```
 
-生产部署中可放到 Railway pre-deploy command，或由人工在部署前运行。迁移前确认 `DATABASE_URL` 指向目标环境。
+生产部署中可放到 Railway pre-deploy command，或由人工在部署前运行。迁移前确认 `DATABASE_URL` 指向目标环境。API 在非 test 环境检测到 `DATABASE_URL` 后会使用 `PrismaGameStore`，服务重启后可通过房间码恢复游戏。
 
 ## Discord 配置
 
@@ -97,3 +97,29 @@ npm run db:migrate
 - AI provider key 只放 API 服务，不放 Activity 前端。
 - 每次部署后检查 health endpoint、socket 连接、slash commands 和 Activity 启动。
 
+## 部署 smoke test
+
+部署后可以在本地或 Railway shell 中运行：
+
+```bash
+npm run smoke:railway
+```
+
+脚本会读取当前环境变量：
+
+- `RAILWAY_API_URL` 或 `PUBLIC_BASE_URL` 或 `VITE_API_BASE_URL`
+- `RAILWAY_ACTIVITY_URL` 或 `DISCORD_ACTIVITY_URL`
+
+然后检查：
+
+- API `/health` 是否返回 `{ ok: true }`
+- Activity URL 是否返回包含 `Storyteller OS` 的页面
+- 生产运行需要的 Discord、数据库、session 和 Vite 变量是否存在
+
+如果 API 和 Activity 是 Railway 的不同服务，推荐在本地 shell 中这样跑：
+
+```bash
+RAILWAY_API_URL=https://your-api.up.railway.app \
+RAILWAY_ACTIVITY_URL=https://your-activity.up.railway.app \
+npm run smoke:railway
+```

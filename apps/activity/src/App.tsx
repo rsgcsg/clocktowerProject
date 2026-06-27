@@ -1,151 +1,194 @@
-import { BookOpen, Check, Eye, Moon, Pause, Play, Shield, Skull, Sun, Vote } from "lucide-react";
-import type { GameState } from "@clocktower/shared";
-
-const mockGame: GameState = {
-  id: "game_mock",
-  roomCode: "BELL-01",
-  ownerId: "storyteller",
-  storytellerIds: ["storyteller"],
-  scriptId: "trouble-brewing",
-  phase: "day",
-  dayNumber: 1,
-  nightNumber: 1,
-  agentMode: "manual",
-  players: [
-    {
-      id: "p1",
-      discordUserId: "d1",
-      displayName: "River",
-      seat: 1,
-      alive: true,
-      roleId: "tb_washerwoman",
-      team: "townsfolk",
-      alignment: "good",
-      deadVoteAvailable: true
-    },
-    {
-      id: "p2",
-      discordUserId: "d2",
-      displayName: "Mira",
-      seat: 2,
-      alive: true,
-      roleId: "tb_imp",
-      team: "demon",
-      alignment: "evil",
-      deadVoteAvailable: true
-    },
-    {
-      id: "p3",
-      discordUserId: "d3",
-      displayName: "Jules",
-      seat: 3,
-      alive: false,
-      roleId: "tb_saint",
-      team: "outsider",
-      alignment: "good",
-      deadVoteAvailable: true
-    }
-  ],
-  nominations: [],
-  privateInfo: [{ id: "i1", recipientPlayerId: "p1", message: "Seat 2 registered as suspicious.", createdAt: "2026-01-01T00:00:00.000Z" }],
-  eventIds: []
-};
+import { Shield } from "lucide-react";
+import { Lobby } from "./components/lobby";
+import { PlayerWorkspace } from "./components/player-workspace";
+import { PlayerList, RoomHeader } from "./components/room-header";
+import { StorytellerWorkspace } from "./components/storyteller-workspace";
+import { formatDiscordStatus, formatPhase, phaseIcon } from "./components/view-helpers";
+import { useActivityController } from "./use-activity-controller";
 
 export function App() {
+  const {
+    discordStatus,
+    diagnostics,
+    identity,
+    bootstrap,
+    session,
+    error,
+    busy,
+    selectedScriptId,
+    targetPlayerCount,
+    joinCode,
+    selectedTargetId,
+    manualRoleAssignments,
+    selectedNomineeId,
+    privateMessage,
+    announcementMessage,
+    debugToolsEnabled,
+    scripts,
+    rolesById,
+    view,
+    storytellerView,
+    playerView,
+    visiblePlayers,
+    selectedPlayer,
+    selectedNominator,
+    selectedNominee,
+    selectedVoter,
+    latestOpenNomination,
+    latestExecutableNomination,
+    canUseStorytellerControls,
+    setSelectedScriptId,
+    setTargetPlayerCount,
+    setJoinCode,
+    setSelectedPlayerId,
+    setSelectedNominatorId,
+    setSelectedNomineeId,
+    setSelectedVoterId,
+    setSelectedTargetId,
+    setManualRoleAssignment,
+    setPrivateMessage,
+    setAnnouncementMessage,
+    createSelectedRoom,
+    joinSelectedRoom,
+    refreshSession,
+    addMockPlayer,
+    assignRoles,
+    saveManualRoles,
+    advanceFlow,
+    requestSelectedNightAction,
+    addSelectedStoryteller,
+    sendInfo,
+    publish,
+    startSelectedNomination,
+    castSelectedVote,
+    submitOwnNightAction,
+    startOwnNomination,
+    castOwnVote,
+    copyRoomCode,
+    resumeAgent,
+    confirmAiProposal,
+    createNewRoom,
+    runAction
+  } = useActivityController();
+
   return (
     <main className="app-shell">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Room {mockGame.roomCode}</p>
+          <p className="eyebrow">Room {session?.roomCode ?? bootstrap?.activeRoomCode ?? "Lobby"}</p>
           <h1>Storyteller OS</h1>
         </div>
-        <div className="phase-strip" aria-label="Current phase">
-          <Sun size={18} />
-          <span>Day {mockGame.dayNumber}</span>
+        <div className="topbar-actions">
+          <div className={`sdk-status ${discordStatus}`} aria-label="Discord SDK status">
+            <Shield size={16} />
+            <span>{formatDiscordStatus(discordStatus)}</span>
+          </div>
+          <div className="phase-strip" aria-label="Current phase">
+            {phaseIcon(view?.phase)}
+            <span>{formatPhase(view?.phase, view?.dayNumber, view?.nightNumber)}</span>
+          </div>
         </div>
       </header>
 
-      <section className="workspace">
-        <aside className="panel player-list" aria-label="Players">
-          <div className="panel-title">
-            <Shield size={18} />
-            <h2>Players</h2>
-          </div>
-          <div className="seat-grid">
-            {mockGame.players.map((player) => (
-              <div className="seat-row" key={player.id}>
-                <span className="seat-number">{player.seat}</span>
-                <span className="player-name">{player.displayName}</span>
-                <span className={player.alive ? "status alive" : "status dead"}>{player.alive ? "Alive" : "Dead"}</span>
-              </div>
-            ))}
-          </div>
-        </aside>
+      {error ? <div className="notice error">{error}</div> : null}
+      {busy ? <div className="notice">{busy}</div> : null}
+      {view?.winner ? <div className="notice victory">{view.winner === "good" ? "好人阵营胜利" : "邪恶阵营胜利"}</div> : null}
 
-        <section className="panel grimoire" aria-label="Grimoire">
-          <div className="panel-title">
-            <BookOpen size={18} />
-            <h2>Grimoire</h2>
-          </div>
-          <div className="token-grid">
-            {mockGame.players.map((player) => (
-              <button className="token" key={player.id} type="button" title={`${player.displayName}: ${player.roleId}`}>
-                <span className="token-seat">{player.seat}</span>
-                <span className="token-name">{player.displayName}</span>
-                <span className="token-role">{player.roleId ?? "unassigned"}</span>
-              </button>
-            ))}
-          </div>
+      {!session ? (
+        <Lobby
+          identity={identity}
+          bootstrap={bootstrap}
+          scripts={scripts}
+          selectedScriptId={selectedScriptId}
+          targetPlayerCount={targetPlayerCount}
+          joinCode={joinCode}
+          busy={Boolean(busy)}
+          onSelectedScriptIdChange={setSelectedScriptId}
+          onTargetPlayerCountChange={setTargetPlayerCount}
+          onJoinCodeChange={setJoinCode}
+          onCreateRoom={createSelectedRoom}
+          onJoinRoom={joinSelectedRoom}
+        />
+      ) : (
+        <section className="room-workspace">
+          <RoomHeader
+            session={session}
+            view={view}
+            identity={identity}
+            diagnostics={diagnostics}
+            showDiagnostics={debugToolsEnabled}
+            onCopyRoomCode={copyRoomCode}
+            onRefresh={refreshSession}
+          />
+
+          <section className="workspace">
+            <PlayerList
+              players={visiblePlayers}
+              targetPlayerCount={session.targetPlayerCount}
+              ownerId={storytellerView?.ownerId}
+              storytellerIds={storytellerView?.storytellerIds}
+            />
+
+            {session.mode === "storyteller" && storytellerView ? (
+              <StorytellerWorkspace
+                view={storytellerView}
+                rolesById={rolesById}
+                selectedPlayer={selectedPlayer}
+                selectedNominator={selectedNominator}
+                selectedNominee={selectedNominee}
+                selectedVoter={selectedVoter}
+                manualRoleAssignments={manualRoleAssignments}
+                privateMessage={privateMessage}
+                announcementMessage={announcementMessage}
+                latestOpenNominationId={latestOpenNomination?.id}
+                latestExecutableNomineeId={latestExecutableNomination?.nomineePlayerId}
+                canUseControls={canUseStorytellerControls}
+                canManageStorytellers={session.isOwner}
+                debugToolsEnabled={debugToolsEnabled}
+                onSelectedPlayerIdChange={setSelectedPlayerId}
+                onSelectedNominatorIdChange={setSelectedNominatorId}
+                onSelectedNomineeIdChange={setSelectedNomineeId}
+                onSelectedVoterIdChange={setSelectedVoterId}
+                onManualRoleAssignmentChange={setManualRoleAssignment}
+                onPrivateMessageChange={setPrivateMessage}
+                onAnnouncementMessageChange={setAnnouncementMessage}
+                onAssignRoles={assignRoles}
+                onSaveManualRoles={saveManualRoles}
+                onAdvanceFlow={advanceFlow}
+                onRequestNightAction={requestSelectedNightAction}
+                onAddStoryteller={addSelectedStoryteller}
+                onSendInfo={sendInfo}
+                onPublish={publish}
+                onStartNomination={startSelectedNomination}
+                onCastVote={castSelectedVote}
+                onCloseVote={() => runAction("关闭投票", "closeVote", { nominationId: latestOpenNomination?.id })}
+                onExecute={() => runAction("处决玩家", "executePlayer", { playerId: latestExecutableNomination?.nomineePlayerId })}
+                onWake={() => runAction("唤醒角色", "wakeCharacter", { roleId: selectedPlayer?.roleId })}
+                onKill={() => runAction("标记死亡", "killPlayer", { playerId: selectedPlayer?.id, reason: "Storyteller ruling" })}
+                onRevive={() => runAction("标记复活", "revivePlayer", { playerId: selectedPlayer?.id, reason: "Storyteller ruling" })}
+                onCheckVictory={() => runAction("检查胜负", "checkVictory", {})}
+                onPauseAgent={() => runAction("暂停 AI", "pauseAgent", { reason: "Manual takeover" })}
+                onResumeAgent={resumeAgent}
+                onConfirmAiProposal={confirmAiProposal}
+                onCreateNewRoom={createNewRoom}
+                onAddMockPlayer={addMockPlayer}
+              />
+            ) : (
+              <PlayerWorkspace
+                view={playerView}
+                rolesById={rolesById}
+                selectedTargetId={selectedTargetId}
+                selectedNomineeId={selectedNomineeId}
+                onSelectedTargetIdChange={setSelectedTargetId}
+                onSelectedNomineeIdChange={setSelectedNomineeId}
+                onSubmitNightAction={submitOwnNightAction}
+                onStartNomination={startOwnNomination}
+                onCastVote={castOwnVote}
+              />
+            )}
+          </section>
         </section>
-
-        <aside className="side-stack">
-          <section className="panel controls" aria-label="Phase controls">
-            <div className="panel-title">
-              <Moon size={18} />
-              <h2>Flow</h2>
-            </div>
-            <div className="button-grid">
-              <button type="button" title="Advance phase">
-                <Play size={17} />
-                <span>Advance</span>
-              </button>
-              <button type="button" title="Open vote">
-                <Vote size={17} />
-                <span>Vote</span>
-              </button>
-              <button type="button" title="Execute player">
-                <Skull size={17} />
-                <span>Execute</span>
-              </button>
-              <button type="button" title="Check victory">
-                <Check size={17} />
-                <span>Victory</span>
-              </button>
-            </div>
-          </section>
-
-          <section className="panel" aria-label="Private info">
-            <div className="panel-title">
-              <Eye size={18} />
-              <h2>Private</h2>
-            </div>
-            <div className="info-line">River: Seat 2 registered as suspicious.</div>
-          </section>
-
-          <section className="panel agent" aria-label="AI agent">
-            <div className="panel-title">
-              <Pause size={18} />
-              <h2>AI Agent</h2>
-            </div>
-            <div className="agent-row">
-              <span>{mockGame.agentMode}</span>
-              <button type="button" title="Pause AI agent">
-                <Pause size={16} />
-              </button>
-            </div>
-          </section>
-        </aside>
-      </section>
+      )}
     </main>
   );
 }

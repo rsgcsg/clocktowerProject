@@ -61,6 +61,9 @@ AI Storyteller Agent -> Storyteller Action Interface -> Game Orchestrator -> Rul
 
 - [产品愿景](./docs/product-vision.md)
 - [架构](./docs/architecture.md)
+- [架构评审](./docs/architecture-review.md)
+- [完整系统与游戏逻辑](./docs/system-game-flow.md)
+- [规则与现有工具差距评审](./docs/rules-and-tool-gap-review.md)
 - [规则引擎](./docs/game-rules-engine.md)
 - [角色和内容系统](./docs/role-content-system.md)
 - [Storyteller Action Interface](./docs/storyteller-action-interface.md)
@@ -110,11 +113,13 @@ cp .env.example .env
 
 ## 当前状态
 
-当前仓库是第一阶段骨架：
+当前仓库是可玩 MVP：
 
-- 已创建架构文档和维护规范。
-- 已放置 TypeScript workspace、基础类型、暗流涌动角色元数据、能力插件接口、规则引擎和 action 接口骨架。
-- 业务功能还没有完整实现，所有 TODO 都应通过测试驱动逐步补上。
+- 已完成真实 Activity 房间流：说书人创建房间、玩家按房间码加入、选择剧本和目标人数。
+- 已完成最小游戏闭环：分配角色、玩家私密视图、说书人魔典、夜晚行动请求、私密信息、白天提名、投票、处决、基础胜负。
+- 已接 PostgreSQL-backed GameStore：非 test 环境配置 `DATABASE_URL` 时，API 默认持久化游戏快照、事件和审计日志。
+- 已接 Socket.IO 房间广播：每个 viewer 收到服务端过滤后的 session view。
+- 已拆分 API room service、Activity controller 和 Activity display components，降低 route/UI 里的业务编排耦合。
 
 ## 参考官方文档
 

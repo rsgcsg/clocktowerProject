@@ -25,6 +25,12 @@ AI Storyteller Agent
 
 位于 Activity 前端。负责展示魔典、流程控制、夜晚行动、私密信息发送、提名投票、AI 控制和审计日志。它不能直接修改 GameState，只能提交 action。
 
+当前 Activity 前端分为：
+
+- `useActivityController`: Discord identity、session bootstrap、room create/join/refresh、action 提交。
+- 展示组件：Lobby、RoomHeader、PlayerList、StorytellerWorkspace、PlayerWorkspace。
+- `api.ts`: HTTP client，不包含领域规则。
+
 ### Player UI
 
 位于同一个 Activity 前端，但使用玩家 view model。只能看到公开状态、自己的角色、自己的私密信息和当前可执行操作。
@@ -36,6 +42,8 @@ AI Storyteller Agent
 ### Game Orchestrator
 
 应用编排层。负责加载/保存状态、连接数据库、发送 socket event、调用 Discord Bot、调用 AI agent、持久化事件和审计日志。
+
+API 层的 Activity room 编排位于 `apps/api/src/activity-room-service.ts`。Express route 只做 HTTP 输入输出，room service 再通过 orchestrator 提交受控 action。
 
 ### Rules Engine
 

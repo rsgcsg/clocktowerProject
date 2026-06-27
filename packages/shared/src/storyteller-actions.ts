@@ -4,6 +4,7 @@ import { ActorSchema } from "./actors.js";
 export const StorytellerActionTypeSchema = z.enum([
   "createGame",
   "addPlayer",
+  "addStoryteller",
   "chooseScript",
   "assignRoles",
   "startGame",
@@ -46,7 +47,8 @@ export type StorytellerActionEnvelope<TInput = unknown> = Omit<
 
 export const CreateGameInputSchema = z.object({
   roomCode: z.string().min(3).max(32),
-  ownerId: z.string().min(1)
+  ownerId: z.string().min(1),
+  targetPlayerCount: z.number().int().min(5).max(20).optional()
 });
 
 export const AddPlayerInputSchema = z.object({
@@ -54,8 +56,13 @@ export const AddPlayerInputSchema = z.object({
   displayName: z.string().min(1).max(64)
 });
 
+export const AddStorytellerInputSchema = z.object({
+  discordUserId: z.string().min(1)
+});
+
 export const ChooseScriptInputSchema = z.object({
-  scriptId: z.string().min(1)
+  scriptId: z.string().min(1),
+  targetPlayerCount: z.number().int().min(5).max(20).optional()
 });
 
 export const AssignRolesInputSchema = z.object({
@@ -95,12 +102,13 @@ export const OverrideStateInputSchema = z.object({
 export const ActionInputSchemas = {
   createGame: CreateGameInputSchema,
   addPlayer: AddPlayerInputSchema,
+  addStoryteller: AddStorytellerInputSchema,
   chooseScript: ChooseScriptInputSchema,
   assignRoles: AssignRolesInputSchema,
   startGame: z.object({}),
   advancePhase: AdvancePhaseInputSchema,
   wakeCharacter: z.object({ roleId: z.string().min(1) }),
-  requestNightAction: z.object({ playerId: z.string().min(1), roleId: z.string().min(1) }),
+  requestNightAction: z.object({ playerId: z.string().min(1), roleId: z.string().min(1), prompt: z.string().max(500).optional() }),
   submitNightAction: z.object({ requestId: z.string().min(1), targetPlayerIds: z.array(z.string()) }),
   sendPrivateInfo: SendPrivateInfoInputSchema,
   publishAnnouncement: z.object({ message: z.string().min(1).max(2000) }),
@@ -121,4 +129,3 @@ export const ActionInputSchemas = {
 export type ActionInputMap = {
   [K in keyof typeof ActionInputSchemas]: z.infer<(typeof ActionInputSchemas)[K]>;
 };
-

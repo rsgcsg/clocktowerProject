@@ -92,6 +92,8 @@ export interface NominationState {
   nomineePlayerId: string;
   votes: Record<string, boolean>;
   closed: boolean;
+  voteCount?: number;
+  requiredVotes?: number;
   executedPlayerId?: string;
 }
 
@@ -102,18 +104,47 @@ export interface PrivateInfoMessage {
   createdAt: string;
 }
 
+export interface NightActionRequest {
+  id: string;
+  night: number;
+  playerId: string;
+  roleId: string;
+  prompt?: string;
+  targetPlayerIds: string[];
+  status: "requested" | "submitted" | "resolved";
+  createdAt: string;
+  submittedAt?: string;
+}
+
+export interface PublicAnnouncement {
+  id: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface StatusEffectState {
+  id: string;
+  playerId: string;
+  effect: string;
+  createdAt: string;
+}
+
 export interface GameState {
   id: string;
   roomCode: string;
   ownerId: string;
   storytellerIds: string[];
   scriptId?: string;
+  targetPlayerCount?: number;
   phase: GamePhase;
   dayNumber: number;
   nightNumber: number;
   players: PlayerState[];
   nominations: NominationState[];
+  nightActionRequests: NightActionRequest[];
   privateInfo: PrivateInfoMessage[];
+  announcements: PublicAnnouncement[];
+  statusEffects: StatusEffectState[];
   eventIds: string[];
   winner?: Alignment;
   agentMode: "manual" | "assisted" | "paused";

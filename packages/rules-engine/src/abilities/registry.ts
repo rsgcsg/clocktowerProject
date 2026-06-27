@@ -53,6 +53,9 @@ export function getScheduledAbilities(
       if (!role || !role.ability.timings.includes(timing)) {
         return [];
       }
+      if ((timing === "firstNight" || timing === "otherNight") && player.alive === false) {
+        return [];
+      }
 
       const order = timing === "firstNight" ? role.firstNightOrder : timing === "otherNight" ? role.otherNightOrder : 0;
       if ((timing === "firstNight" || timing === "otherNight") && order === undefined) {
@@ -102,17 +105,18 @@ export function buildAbilityPromptsForState(
       return [];
     }
 
-    return [
-      {
-        ...plugin.buildPrompt({
-          state,
-          role,
-          playerId: scheduled.playerId,
-          now: options.now,
-          idFactory: options.idFactory
-        }),
-        timing
-      }
-    ];
-  });
+      return [
+        {
+          ...plugin.buildPrompt({
+            state,
+            role,
+            playerId: scheduled.playerId,
+            now: options.now,
+            idFactory: options.idFactory
+          }),
+          timing,
+          order: scheduled.order
+        }
+      ];
+    });
 }

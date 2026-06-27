@@ -1,5 +1,7 @@
-import "dotenv/config";
+import { loadRootEnv } from "@clocktower/shared";
 import { z } from "zod";
+
+loadRootEnv(import.meta.url);
 
 const EnvSchema = z.object({
   NODE_ENV: z.string().default("development"),
@@ -14,4 +16,3 @@ const EnvSchema = z.object({
 });
 
 export const env = EnvSchema.parse(process.env);
-

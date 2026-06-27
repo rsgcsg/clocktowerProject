@@ -29,6 +29,7 @@ export function createManualAbilityPlugin(input: ManualAbilityPluginInput): Role
         roleId: context.role.id,
         abilityKey: input.key,
         timing: input.timings[0] ?? "passive",
+        order: 0,
         implementation: input.implementation,
         status: input.status ?? "manual",
         summary: input.summary,
@@ -38,4 +39,3 @@ export function createManualAbilityPlugin(input: ManualAbilityPluginInput): Role
     }
   };
 }
-
